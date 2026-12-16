@@ -11,6 +11,7 @@ import { roomsRouter } from "./modules/rooms/rooms.routes";
 
 export function createApp(): Express {
     const app = express();
+    app.set("trust proxy", 1);
 
     const allowedOrigins = env.CORS_ORIGIN.split(",")
         .map((origin) => origin.trim())
