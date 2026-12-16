@@ -1,4 +1,7 @@
 {
+    "installCommand": "bun install",
+    "buildCommand": "bun --filter @vertex/web build",
+    "outputDirectory": "apps/web/dist",
     "headers": [
       {
         "source": "/assets/(.*)",
