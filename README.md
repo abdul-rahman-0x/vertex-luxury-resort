@@ -8,7 +8,7 @@
 
   <h1>VERTEX LUXURY RESORT</h1>
 
-  <p><strong>A real-time hospitality booking platform for luxury suites and private dining—locking rooms during checkout to prevent double-bookings and letting guests verify, manage, and download receipts for their stays effortlessly.</strong></p>
+  <p><strong>A real-time luxury resort booking platform where guests reserve suites and private dining with live availability, instant checkout holds, and self-serve stay management—zero double-bookings.</strong></p>
 
   <p>
     <a href="https://vertex-luxury-resort.vercel.app/"><strong>Explore Live Platform →</strong></a>
