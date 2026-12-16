@@ -1,0 +1,77 @@
+name: Vertex CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck, Lint, Build & Concurrency Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: vertex
+          POSTGRES_PASSWORD: vertex_dev_password
+          POSTGRES_DB: vertex_resort
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vertex -d vertex_resort"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      PORT: 4000
+      NODE_ENV: test
+      CORS_ORIGIN: http://localhost:8080
+      DATABASE_URL: postgresql://vertex:vertex_dev_password@localhost:5432/vertex_resort
+      REDIS_URL: redis://localhost:6379
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck @vertex/shared
+        run: bun --filter @vertex/shared typecheck
+
+      - name: Typecheck @vertex/api
+        run: bun --filter @vertex/api typecheck
+
+      - name: Lint @vertex/web
+        run: bun --filter @vertex/web lint
+
+      - name: Build @vertex/web
+        run: bun --filter @vertex/web build
+
+      - name: Run PostgreSQL migrations
+        run: bun --filter @vertex/api db:migrate
+
+      - name: Seed database
+        run: bun --filter @vertex/api db:seed
+
+      - name: Run API concurrency integration tests
+        run: bun --filter @vertex/api test
